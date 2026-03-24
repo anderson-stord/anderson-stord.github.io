@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1.0">
+<title>Stranger Prints</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1280px;
+    height: 720px;
+    font-family: 'Source Sans 3', sans-serif;
+    background: #080608;
+    overflow: hidden;
+    position: relative;
+    color: #b8a99a;
+  }
+
+  /* Atmospheric fog layers */
+  body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 800px 300px at 50% 10%, rgba(190, 30, 35, 0.14) 0%, transparent 100%),
+      radial-gradient(ellipse 600px 400px at 15% 80%, rgba(100, 20, 20, 0.08) 0%, transparent 100%),
+      radial-gradient(ellipse 500px 300px at 85% 70%, rgba(80, 15, 15, 0.06) 0%, transparent 100%);
+    z-index: 0;
+  }
+
+  /* Film grain overlay */
+  body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  /* ── Christmas lights with wire ── */
+  .lights-wire {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    z-index: 5;
+  }
+
+  .lights-wire svg {
+    width: 100%;
+    height: 28px;
+  }
+
+  .wire-path {
+    fill: none;
+    stroke: #2a2520;
+    stroke-width: 1.5;
+  }
+
+  .bulb {
+    r: 4;
+    animation: bulb-flicker 3s infinite;
+  }
+
+  .bulb.red    { fill: #ff3333; filter: url(#glow-r); animation-delay: 0s; }
+  .bulb.green  { fill: #33dd55; filter: url(#glow-g); animation-delay: 0.7s; }
+  .bulb.yellow { fill: #ffcc22; filter: url(#glow-y); animation-delay: 1.4s; }
+  .bulb.blue   { fill: #3388ff; filter: url(#glow-b); animation-delay: 2.1s; }
+
+  @keyframes bulb-flicker {
+    0%, 70%, 78%, 86%, 100% { opacity: 1; }
+    74% { opacity: 0.2; }
+    82% { opacity: 0.4; }
+  }
+
+  /* ── Layout ── */
+  .slide {
+    position: relative;
+    z-index: 1;
+    padding: 36px 60px 32px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── Title ── */
+  .header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 900;
+    font-size: 62px;
+    letter-spacing: 10px;
+    text-transform: uppercase;
+    color: #cc2020;
+    line-height: 1;
+    text-shadow:
+      0 0 7px rgba(204, 32, 32, 0.9),
+      0 0 20px rgba(204, 32, 32, 0.6),
+      0 0 42px rgba(204, 32, 32, 0.35),
+      0 0 80px rgba(204, 32, 32, 0.15);
+    animation: title-pulse 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes title-pulse {
+    0%   { text-shadow: 0 0 7px rgba(204,32,32,0.9), 0 0 20px rgba(204,32,32,0.6), 0 0 42px rgba(204,32,32,0.35), 0 0 80px rgba(204,32,32,0.15); }
+    100% { text-shadow: 0 0 10px rgba(204,32,32,1),  0 0 28px rgba(204,32,32,0.7), 0 0 55px rgba(204,32,32,0.4),  0 0 100px rgba(204,32,32,0.2); }
+  }
+
+  .header .team {
+    font-size: 13px;
+    font-weight: 300;
+    color: #6b5e52;
+    margin-top: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* ── Main content: 2-row layout ── */
+  .content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .built-text {
+    width: 100%;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: #cc2020;
+    margin-bottom: 10px;
+    text-shadow: 0 0 12px rgba(204, 32, 32, 0.3);
+  }
+
+  .built-text p {
+    font-size: 15px;
+    line-height: 1.65;
+    color: #bfb3a5;
+    font-weight: 300;
+  }
+
+  .built-text .tagline {
+    margin-top: 8px;
+    color: #d4c8ba;
+    font-weight: 400;
+  }
+
+  /* Flow pipeline — horizontal */
+  .flow-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-top: 18px;
+    padding: 14px 0;
+    border-top: 1px solid rgba(204, 32, 32, 0.12);
+  }
+
+  .flow-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #d4c8ba;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+
+  .flow-bike-arrow {
+    display: flex;
+    align-items: center;
+    margin: 0 6px;
+    gap: 2px;
+    font-size: 16px;
+  }
+
+  .flow-bike-arrow .bike-line {
+    display: inline-block;
+    width: 12px;
+    height: 1.5px;
+    background: #cc2020;
+    filter: drop-shadow(0 0 4px rgba(204, 32, 32, 0.4));
+  }
+
+  .flow-bike-arrow svg {
+    width: 20px;
+    height: 12px;
+    filter: drop-shadow(0 0 4px rgba(204, 32, 32, 0.4));
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(204, 32, 32, 0.2) 20%, rgba(204, 32, 32, 0.2) 80%, transparent);
+  }
+
+  /* Bottom row: problem + savings */
+  .bottom-row {
+    display: flex;
+    gap: 48px;
+    flex: 1;
+  }
+
+  .problem {
+    flex: 1.1;
+  }
+
+  .problem p {
+    font-size: 15px;
+    line-height: 1.65;
+    color: #bfb3a5;
+    font-weight: 300;
+  }
+
+  .problem p + p {
+    margin-top: 10px;
+  }
+
+  .upside-down {
+    color: #cc2020;
+    font-weight: 600;
+    text-shadow: 0 0 8px rgba(204, 32, 32, 0.5), 0 0 20px rgba(204, 32, 32, 0.2);
+    display: inline-block;
+    transform: rotate(180deg);
+    font-style: normal;
+  }
+
+  .savings {
+    flex: 1;
+  }
+
+  .savings-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .savings-list li {
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: #bfb3a5;
+    font-weight: 300;
+    padding-left: 20px;
+    position: relative;
+  }
+
+  .savings-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(204, 32, 32, 0.5);
+    box-shadow: 0 0 6px rgba(204, 32, 32, 0.4);
+  }
+</style>
+</head>
+<body>
+
+<!-- Christmas lights SVG with drooping wire -->
+<svg class="lights-wire" viewBox="0 0 1280 28" preserveAspectRatio="none">
+  <defs>
+    <filter id="glow-r"><feGaussianBlur stdDeviation="3" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-g"><feGaussianBlur stdDeviation="3" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-y"><feGaussianBlur stdDeviation="3" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glow-b"><feGaussianBlur stdDeviation="3" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- Wire -->
+  <path class="wire-path" d="M0,4 Q40,18 80,8 Q120,0 160,12 Q200,22 240,8 Q280,0 320,14 Q360,24 400,8 Q440,0 480,12 Q520,22 560,6 Q600,0 640,14 Q680,24 720,8 Q760,0 800,12 Q840,22 880,6 Q920,0 960,14 Q1000,24 1040,8 Q1080,0 1120,12 Q1160,22 1200,8 Q1240,0 1280,10"/>
+  <!-- Bulbs at the sag points -->
+  <circle class="bulb red"    cx="80"  cy="10"/>
+  <circle class="bulb green"  cx="160" cy="12"/>
+  <circle class="bulb yellow" cx="240" cy="10"/>
+  <circle class="bulb blue"   cx="320" cy="14"/>
+  <circle class="bulb red"    cx="400" cy="10"/>
+  <circle class="bulb yellow" cx="480" cy="12"/>
+  <circle class="bulb green"  cx="560" cy="8"/>
+  <circle class="bulb blue"   cx="640" cy="14"/>
+  <circle class="bulb red"    cx="720" cy="10"/>
+  <circle class="bulb yellow" cx="800" cy="12"/>
+  <circle class="bulb green"  cx="880" cy="8"/>
+  <circle class="bulb blue"   cx="960" cy="14"/>
+  <circle class="bulb red"    cx="1040" cy="10"/>
+  <circle class="bulb green"  cx="1120" cy="12"/>
+  <circle class="bulb yellow" cx="1200" cy="10"/>
+</svg>
+
+<div class="slide">
+  <div class="header">
+    <h1>Stranger Prints</h1>
+    <div class="team">Team: Anderson Campanha &amp; Rebecca Lindsey</div>
+  </div>
+
+  <div class="content">
+    <!-- Top: What was built + flow -->
+    <div class="top-row">
+      <div class="built-text">
+        <div class="section-label">What was built</div>
+        <p>A new API that parses fields from any ZPL label, lets you edit them in place, and saves the corrected label. Ready to print in seconds. Starting with return addresses, extensible to any label field.</p>
+        <p class="tagline">Stranger Prints flips your label data right-side up.</p>
+
+        <div class="flow-bar">
+          <div class="flow-step">Edit Label</div>
+          <span class="flow-bike-arrow"><span class="bike-line"></span>🚲<svg viewBox="0 0 20 12" fill="none"><path d="M0 6h16M12 1l5 5-5 5" stroke="#cc2020" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="flow-step">Preview</div>
+          <span class="flow-bike-arrow"><span class="bike-line"></span>🚲<svg viewBox="0 0 20 12" fill="none"><path d="M0 6h16M12 1l5 5-5 5" stroke="#cc2020" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="flow-step">Save</div>
+          <span class="flow-bike-arrow"><span class="bike-line"></span>🚲<svg viewBox="0 0 20 12" fill="none"><path d="M0 6h16M12 1l5 5-5 5" stroke="#cc2020" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div class="flow-step">Print</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Bottom: Problem + Savings -->
+    <div class="bottom-row">
+      <div class="problem">
+        <div class="section-label">What problem it solves</div>
+        <p>Need to fix something on a label before printing? Today there's no way to edit an existing label.</p>
+        <p>Overrides live in Shipium, configured per brand per site &mdash; when something's off, your label might be stuck <span class="upside-down">Upside Down</span>.</p>
+      </div>
+
+      <div class="savings">
+        <div class="section-label">Estimated savings</div>
+        <ul class="savings-list">
+          <li>Instant self-service label corrections for all parcel shipments</li>
+          <li>Reduces dependency on Shipium for label customization</li>
+          <li>Extensible to recipient address, name, weight, reference numbers, logos, and more</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
