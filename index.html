@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=1280, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Stranger Prints</title>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600&display=swap');
@@ -10,8 +10,9 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
-    width: 1280px;
-    height: 720px;
+    width: 100%;
+    min-height: 100vh;
+    aspect-ratio: 16 / 9;
     font-family: 'Source Sans 3', sans-serif;
     background: #080608;
     overflow: hidden;
